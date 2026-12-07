@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_web_auth_2/src/options.dart';
 import 'package:flutter_web_auth_2/src/platform/platform_is.dart';
 import 'package:flutter_web_auth_2_platform_interface/flutter_web_auth_2_platform_interface.dart';
@@ -86,6 +87,25 @@ class FlutterWebAuth2 {
       url: url,
       callbackUrlScheme: callbackUrlScheme,
       options: options.toJson(),
+    );
+  }
+
+  /// Returns the callback URL of an authentication that completed after
+  /// Android killed the app's process, and forgets it.
+  ///
+  /// Android may kill a backgrounded app while the user authenticates in the
+  /// browser. The callback URL then reaches a new process in which no
+  /// [authenticate] call is waiting, so the plugin keeps it for five minutes.
+  /// Call this on app start to finish such an authentication.
+  ///
+  /// Returns `null` when no such result is kept, and on other platforms.
+  static Future<String?> takePendingResult({
+    required String callbackUrlScheme,
+  }) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+    return const MethodChannel('flutter_web_auth_2').invokeMethod<String>(
+      'takePendingResult',
+      {'callbackUrlScheme': callbackUrlScheme},
     );
   }
 

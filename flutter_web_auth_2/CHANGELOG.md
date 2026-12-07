@@ -1,3 +1,7 @@
+## Unreleased
+
+- 🌹 Keep the Android result when the app's process was killed while the browser was open, and add `takePendingResult` to retrieve it
+
 ## 6.1.0
 
 - 🌹 Allow disabling immediate termination of authentication attempts when resuming app (related to [#226](https://github.com/ThexXTURBOXx/flutter_web_auth_2/issues/226))

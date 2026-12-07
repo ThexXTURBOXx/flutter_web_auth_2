@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 
 class CallbackActivity : Activity() {
 
@@ -16,7 +17,15 @@ class CallbackActivity : Activity() {
         val scheme = url?.scheme
 
         if (scheme != null) {
-            FlutterWebAuth2Plugin.callbacks.remove(scheme)?.success(url.toString())
+            val callback = FlutterWebAuth2Plugin.callbacks.remove(scheme)
+            if (callback != null) {
+                callback.success(url.toString())
+            } else {
+                // The app's process was killed during authentication, so the
+                // `authenticate` call that awaited this result no longer exists.
+                Log.w(LOG_TAG, "Keeping a callback that arrived after process death")
+                PendingAuthResults.save(this, scheme, url.toString())
+            }
         }
         returnToAuthTask(AuthenticationManagementActivity.createResponseHandlingIntent(this))
         finish()
