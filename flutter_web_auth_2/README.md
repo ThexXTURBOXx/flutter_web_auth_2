@@ -86,6 +86,17 @@ final accessToken = jsonDecode(response.body)['access_token'] as String;
 
 **Note (Android Auth Tabs):** The package uses an Auth Tab when the selected browser reports support. If the Auth Tab refuses the flow because redirect verification fails or times out, the package retries once with a regular Custom Tab. Set `preferAuthTabs: false` in `FlutterWebAuth2Options` to always use a regular Custom Tab.
 
+**Note (Android process death):** Android may kill your app's process while the browser is open, for example on devices low on memory. The result then reaches a new process, where no `authenticate` call is waiting for it. The package keeps that result for five minutes, so you can finish the sign-in when your app starts again:
+
+```dart
+final result = await FlutterWebAuth2.takePendingResult(callbackUrlScheme: "my-custom-app");
+if (result != null) {
+  final token = Uri.parse(result).queryParameters['token'];
+}
+```
+
+`takePendingResult` returns the result only once, and always returns `null` on platforms other than Android.
+
 ## Migration
 
 ### Upgrading to `6.x`

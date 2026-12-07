@@ -68,6 +68,11 @@ class FlutterWebAuth2Plugin(
                 resultCallback.success(null)
             }
 
+            "takePendingResult" -> {
+                val callbackUrlScheme: String = call.argument<String>("callbackUrlScheme")!!
+                resultCallback.success(PendingAuthResults.take(requireNotNull(context) { "Context is null" }, callbackUrlScheme))
+            }
+
             else -> resultCallback.notImplemented()
         }
     }

@@ -73,6 +73,13 @@ class AuthenticationManagementActivity : ComponentActivity() {
     private fun handleAuthResult(result: AuthResult) {
         val callback = FlutterWebAuth2Plugin.callbacks[callbackScheme]
         if (callback == null) {
+            // The app's process was killed during authentication, so the
+            // `authenticate` call that awaited this result no longer exists.
+            val uri = result.resultUri
+            if (result.resultCode == AuthTabIntent.RESULT_OK && uri != null) {
+                Log.w(LOG_TAG, "Keeping an Auth Tab result that arrived after process death")
+                PendingAuthResults.save(this, callbackScheme, uri.toString())
+            }
             finish()
             return
         }
